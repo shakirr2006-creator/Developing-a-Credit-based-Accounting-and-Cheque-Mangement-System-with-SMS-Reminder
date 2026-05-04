@@ -1,0 +1,71 @@
+erDiagram
+    USERS {
+        INTEGER id PK
+        TEXT username UK
+        TEXT password_hash
+        TEXT role
+    }
+    CUSTOMERS {
+        INTEGER id PK
+        TEXT name
+        TEXT phone
+        TEXT address
+        INTEGER deleted
+        TIMESTAMP created_at
+    }
+    PRODUCTS {
+        INTEGER id PK
+        TEXT name
+        REAL price
+        INTEGER stock_quantity
+        INTEGER deleted
+    }
+    INVOICES {
+        INTEGER id PK
+        INTEGER customer_id FK
+        REAL total_amount
+        REAL paid_amount
+        REAL balance
+        TIMESTAMP invoice_date
+        TIMESTAMP due_date
+        TEXT status
+        INTEGER deleted
+    }
+    INVOICE_ITEMS {
+        INTEGER id PK
+        INTEGER invoice_id FK
+        INTEGER product_id FK
+        INTEGER quantity
+        REAL price
+    }
+    PAYMENTS {
+        INTEGER id PK
+        INTEGER invoice_id FK
+        TEXT payment_type
+        REAL amount
+        TIMESTAMP payment_date
+        INTEGER deleted
+    }
+    CHEQUES {
+        INTEGER id PK
+        INTEGER payment_id FK
+        TEXT cheque_number
+        TEXT bank
+        DATE issue_date
+        DATE due_date
+        TEXT status
+    }
+    SMS_LOGS {
+        INTEGER id PK
+        INTEGER customer_id FK
+        TEXT message
+        TEXT status
+        TIMESTAMP sent_at
+    }
+
+    CUSTOMERS ||--o{ INVOICES : has
+    CUSTOMERS ||--o{ SMS_LOGS : receives
+    INVOICES ||--|{ INVOICE_ITEMS : includes
+    PRODUCTS ||--o{ INVOICE_ITEMS : contained_in
+    INVOICES ||--o{ PAYMENTS : receives
+    PAYMENTS ||--o| CHEQUES : paid_via

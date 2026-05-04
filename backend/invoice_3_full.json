@@ -1,0 +1,19 @@
+{
+  "balance": 40000.0,
+  "customer_id": 2,
+  "due_date": null,
+  "id": 3,
+  "invoice_date": "2026-03-03",
+  "items": [
+    {
+      "id": 3,
+      "invoice_id": 3,
+      "price": 4000.0,
+      "product_id": 1,
+      "quantity": 10
+    }
+  ],
+  "paid_amount": 0.0,
+  "status": "Unpaid",
+  "total_amount": 40000.0
+}

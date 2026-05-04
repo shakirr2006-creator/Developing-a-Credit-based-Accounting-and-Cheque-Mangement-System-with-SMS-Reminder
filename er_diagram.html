@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ER Diagram for Pay Track</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+            text-align: center;
+        }
+        #diagram-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: inline-block;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            max-width: 100%;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>ER Diagram for Pay Track Accounting System</h2>
+    
+    <div id="diagram-container">
+        <div class="mermaid" id="mermaid-diagram">
+erDiagram
+    USERS {
+        INTEGER id PK
+        TEXT username UK
+        TEXT password_hash
+        TEXT role
+    }
+    CUSTOMERS {
+        INTEGER id PK
+        TEXT name
+        TEXT phone
+        TEXT address
+        INTEGER deleted
+        TIMESTAMP created_at
+    }
+    PRODUCTS {
+        INTEGER id PK
+        TEXT name
+        REAL price
+        INTEGER stock_quantity
+        INTEGER deleted
+    }
+    INVOICES {
+        INTEGER id PK
+        INTEGER customer_id FK
+        REAL total_amount
+        REAL paid_amount
+        REAL balance
+        TIMESTAMP invoice_date
+        TIMESTAMP due_date
+        TEXT status
+        INTEGER deleted
+    }
+    INVOICE_ITEMS {
+        INTEGER id PK
+        INTEGER invoice_id FK
+        INTEGER product_id FK
+        INTEGER quantity
+        REAL price
+    }
+    PAYMENTS {
+        INTEGER id PK
+        INTEGER invoice_id FK
+        TEXT payment_type
+        REAL amount
+        TIMESTAMP payment_date
+        INTEGER deleted
+    }
+    CHEQUES {
+        INTEGER id PK
+        INTEGER payment_id FK
+        TEXT cheque_number
+        TEXT bank
+        DATE issue_date
+        DATE due_date
+        TEXT status
+    }
+    SMS_LOGS {
+        INTEGER id PK
+        INTEGER customer_id FK
+        TEXT message
+        TEXT status
+        TIMESTAMP sent_at
+    }
+
+    CUSTOMERS ||--o{ INVOICES : has
+    CUSTOMERS ||--o{ SMS_LOGS : receives
+    INVOICES ||--|{ INVOICE_ITEMS : includes
+    PRODUCTS ||--o{ INVOICE_ITEMS : contained_in
+    INVOICES ||--o{ PAYMENTS : receives
+    PAYMENTS ||--o| CHEQUES : paid_via
+        </div>
+    </div>
+
+    <br>
+    <button onclick="downloadPNG()">Download Diagram as PNG</button>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+
+        function downloadPNG() {
+            setTimeout(() => {
+                const svg = document.querySelector("#mermaid-diagram svg");
+                if (!svg) {
+                    alert("Diagram is still loading. Please try again in a few seconds.");
+                    return;
+                }
+                const svgData = new XMLSerializer().serializeToString(svg);
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+                const img = new Image();
+                
+                // Add background color to SVG since it's transparent by default
+                const DOMURL = window.URL || window.webkitURL || window;
+                const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+                const url = DOMURL.createObjectURL(svgBlob);
+                
+                img.onload = function() {
+                    canvas.width = svg.getBoundingClientRect().width;
+                    canvas.height = svg.getBoundingClientRect().height;
+                    
+                    // Fill background white
+                    ctx.fillStyle = "white";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    ctx.drawImage(img, 0, 0);
+                    DOMURL.revokeObjectURL(url);
+                    
+                    const imgURI = canvas.toDataURL('image/png').replace('image/png', 'image/octet-stream');
+                    
+                    const evt = new MouseEvent('click', {
+                        view: window,
+                        bubbles: false,
+                        cancelable: true
+                    });
+                    
+                    const a = document.createElement('a');
+                    a.setAttribute('download', 'PayTrack_ER_Diagram.png');
+                    a.setAttribute('href', imgURI);
+                    a.setAttribute('target', '_blank');
+                    
+                    a.dispatchEvent(evt);
+                };
+                img.src = url;
+            }, 500); // Small wait to make sure SVG is rendered fully just in case
+        }
+    </script>
+</body>
+</html>
